@@ -1,17 +1,31 @@
-local function check_square(i, j)
-    local limit = function()
-        local limit = 0
-        if j > i then limit = #Map - j else limit = #Map - i end
-        return limit
+local function check_bounds(x, y, max)
+    if x < 1 or x > max or
+       y < 1 or y > max then
+    return false
+    else return true
     end
+end
 
+local function check_square(x, y)
     local square_count = 0
-    for _i = 1, limit() do
-        if Map[i][j] == '#' and
-            Map[i+_i][j] == '#' and
-            Map[i][j + _i] == '#' and
-            Map[i + _i][j + _i] == '#' then
-            square_count = square_count + 1
+    for i = 1, #Map do
+        for j = 0, #Map do
+            local v1 = {x = x, y = y}
+            local v2 = {x = v1.x + i, y = v1.y + j}
+            local v3 = {x = v2.x - j, y = v2.y + i}
+            local v4 = {x = v3.x - i, y = v3.y - j}
+            if not check_bounds(v2.x, v2.y, #Map) or
+               not check_bounds(v3.x, v3.y, #Map) or
+               not check_bounds(v4.x, v4.y, #Map) then
+            break
+            end
+
+            if  Map[v1.x][v1.y] == '#' and
+                Map[v2.x][v2.y] == '#' and
+                Map[v3.x][v3.y] == '#' and
+                Map[v4.x][v4.y] == '#' then
+                square_count = square_count + 1
+            end
         end
     end
     return square_count
@@ -35,9 +49,9 @@ while true do
 end
 
 Square_count = 0
-for i = 1, #Map do
-    for j = 1, #Map[1] do
-        Square_count = Square_count + check_square(i, j)
+for x = 1, #Map do
+    for y = 1, #Map[1] do
+        Square_count = Square_count + check_square(x, y)
     end
 end
 
